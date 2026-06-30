@@ -58,21 +58,33 @@ public class CustomerMenu {
         Optional<Customer> opt = dao.findById(id);
         if (opt.isEmpty()) { System.out.println("Not found."); return; }
         Customer c = opt.get();
-        System.out.print("First name [" + c.getFirstName() + "]: "); String fn = sc.nextLine();
-        System.out.print("Last name ["  + c.getLastName()  + "]: "); String ln = sc.nextLine();
-        System.out.print("Email ["      + c.getEmail()     + "]: "); String em = sc.nextLine();
-        System.out.print("Phone ["      + c.getPhone()     + "]: "); String ph = sc.nextLine();
-        System.out.print("Street ["     + c.getStreet()    + "]: "); String st = sc.nextLine();
-        System.out.print("City ["       + c.getCity()      + "]: "); String ci = sc.nextLine();
-        System.out.print("Country ["    + c.getCountry()   + "]: "); String co = sc.nextLine();
-        c.setFirstName(fn.isBlank() ? c.getFirstName() : fn);
-        c.setLastName(ln.isBlank()  ? c.getLastName()  : ln);
-        c.setEmail(em.isBlank()     ? c.getEmail()     : em);
-        c.setPhone(ph.isBlank()     ? c.getPhone()     : ph);
-        c.setStreet(st.isBlank()    ? c.getStreet()    : st);
-        c.setCity(ci.isBlank()      ? c.getCity()      : ci);
-        c.setCountry(co.isBlank()   ? c.getCountry()   : co);
-        System.out.println(dao.update(c) ? "Updated." : "Update failed.");
+        while (true) {
+            System.out.println("\n-- Edit Customer #" + c.getCustomerId() + " --");
+            System.out.println("1. First name  [" + c.getFirstName() + "]");
+            System.out.println("2. Last name   [" + c.getLastName()  + "]");
+            System.out.println("3. Email       [" + c.getEmail()     + "]");
+            System.out.println("4. Phone       [" + c.getPhone()     + "]");
+            System.out.println("5. Street      [" + c.getStreet()    + "]");
+            System.out.println("6. City        [" + c.getCity()      + "]");
+            System.out.println("7. Country     [" + c.getCountry()   + "]");
+            System.out.println("0. Save & back");
+            System.out.print("Field to edit: ");
+            String field = sc.nextLine().trim();
+            switch (field) {
+                case "1" -> { System.out.print("First name: ");  c.setFirstName(sc.nextLine()); }
+                case "2" -> { System.out.print("Last name: ");   c.setLastName(sc.nextLine()); }
+                case "3" -> { System.out.print("Email: ");       c.setEmail(sc.nextLine()); }
+                case "4" -> { System.out.print("Phone: ");       c.setPhone(sc.nextLine()); }
+                case "5" -> { System.out.print("Street: ");      c.setStreet(sc.nextLine()); }
+                case "6" -> { System.out.print("City: ");        c.setCity(sc.nextLine()); }
+                case "7" -> { System.out.print("Country: ");     c.setCountry(sc.nextLine()); }
+                case "0" -> {
+                    System.out.println(dao.update(c) ? "Saved." : "Update failed.");
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
     }
 
     private void deleteCustomer() throws SQLException {
