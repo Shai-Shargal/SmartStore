@@ -28,6 +28,9 @@ public class ReportMenu {
             System.out.println("8.  Monthly revenue");
             System.out.println("9.  Full order details");
             System.out.println("10. Customers with no orders");
+            System.out.println(Ansi.CYAN + "--- Views ---" + Ansi.RESET);
+            System.out.println("11. Order summary (vw_order_summary)");
+            System.out.println("12. Customer stats (vw_customer_stats)");
             System.out.println("0.  Back");
             System.out.print("Choice: ");
             String choice = sc.nextLine().trim();
@@ -49,6 +52,8 @@ public class ReportMenu {
                                    lastReportName = "order_details";
                                    print(dao.fullOrderDetails(Integer.parseInt(sc.nextLine().trim()))); }
                     case "10" -> { lastReportName = "customers_no_orders";       printWarning(dao.customersWithNoOrders()); }
+                    case "11" -> { lastReportName = "order_summary";             print(dao.orderSummary()); }
+                    case "12" -> { lastReportName = "customer_stats";            print(dao.customerStats()); }
                     case "0"  -> { return; }
                     default   -> System.out.println(Ansi.RED + "Invalid choice." + R);
                 }

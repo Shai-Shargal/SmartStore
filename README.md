@@ -47,6 +47,7 @@ psql -d postgres -c "CREATE DATABASE smartstore;"
 psql -d postgres -c "CREATE DATABASE smartstore_test;"
 psql -d smartstore -f sql/schema.sql
 psql -d smartstore_test -f sql/schema.sql
+psql -d smartstore -f sql/views.sql
 ```
 
 **2. Build:**

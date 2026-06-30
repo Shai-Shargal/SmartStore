@@ -173,6 +173,40 @@ public class ReportDAO {
         return rows;
     }
 
+    // V1: Order summary via vw_order_summary
+    public List<String> orderSummary() throws SQLException {
+        List<String> rows = new ArrayList<>();
+        String sql = "SELECT order_id, customer_name, status, total_amount, item_count, order_date " +
+                     "FROM vw_order_summary ORDER BY order_date DESC";
+        try (Statement st = DatabaseConnection.getInstance().createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                rows.add(String.format("[#%d] %-20s | %-10s | $%-10s | %d items | %s",
+                    rs.getInt("order_id"), rs.getString("customer_name"),
+                    rs.getString("status"), rs.getBigDecimal("total_amount"),
+                    rs.getInt("item_count"), rs.getTimestamp("order_date")));
+            }
+        }
+        return rows;
+    }
+
+    // V2: Customer stats via vw_customer_stats
+    public List<String> customerStats() throws SQLException {
+        List<String> rows = new ArrayList<>();
+        String sql = "SELECT customer_name, email, city, total_orders, total_spent " +
+                     "FROM vw_customer_stats ORDER BY total_spent DESC";
+        try (Statement st = DatabaseConnection.getInstance().createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                rows.add(String.format("%-22s | %-25s | %-12s | %d orders | $%s",
+                    rs.getString("customer_name"), rs.getString("email"),
+                    rs.getString("city"), rs.getInt("total_orders"),
+                    rs.getBigDecimal("total_spent")));
+            }
+        }
+        return rows;
+    }
+
     // Q10: Customers with no orders
     public List<String> customersWithNoOrders() throws SQLException {
         List<String> rows = new ArrayList<>();
