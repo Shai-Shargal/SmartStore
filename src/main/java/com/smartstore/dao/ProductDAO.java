@@ -45,6 +45,18 @@ public class ProductDAO {
         return list;
     }
 
+    public List<Product> findByName(String keyword) throws SQLException {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT * FROM product WHERE name ILIKE ? ORDER BY name";
+        try (PreparedStatement ps = DatabaseConnection.getInstance().prepareStatement(sql)) {
+            ps.setString(1, "%" + keyword + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+        }
+        return list;
+    }
+
     public List<Product> findByCategory(int categoryId) throws SQLException {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT * FROM product WHERE category_id = ? ORDER BY product_id";

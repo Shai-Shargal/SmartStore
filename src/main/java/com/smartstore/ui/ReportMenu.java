@@ -9,6 +9,7 @@ import java.util.Scanner;
 public class ReportMenu {
     private final Scanner sc;
     private final ReportDAO dao = new ReportDAO();
+    private String lastReportName;
 
     public ReportMenu(Scanner sc) { this.sc = sc; }
 
@@ -32,19 +33,22 @@ public class ReportMenu {
             String choice = sc.nextLine().trim();
             try {
                 switch (choice) {
-                    case "1"  -> print(dao.productsWithCategory());
+                    case "1"  -> { lastReportName = "products_with_category";    print(dao.productsWithCategory()); }
                     case "2"  -> { System.out.print("Customer ID: ");
+                                   lastReportName = "orders_for_customer";
                                    print(dao.ordersForCustomer(Integer.parseInt(sc.nextLine().trim()))); }
-                    case "3"  -> print(dao.top5BestSelling());
+                    case "3"  -> { lastReportName = "top5_best_selling";         print(dao.top5BestSelling()); }
                     case "4"  -> { System.out.print("Minimum spend: $");
+                                   lastReportName = "high_spenders";
                                    print(dao.highSpenders(new BigDecimal(sc.nextLine().trim()))); }
-                    case "5"  -> printWarning(dao.lowStockProducts());
-                    case "6"  -> printWarning(dao.pendingOrders());
-                    case "7"  -> print(dao.revenueByCategory());
-                    case "8"  -> print(dao.monthlyRevenue());
+                    case "5"  -> { lastReportName = "low_stock";                 printWarning(dao.lowStockProducts()); }
+                    case "6"  -> { lastReportName = "pending_orders";            printWarning(dao.pendingOrders()); }
+                    case "7"  -> { lastReportName = "revenue_by_category";       print(dao.revenueByCategory()); }
+                    case "8"  -> { lastReportName = "monthly_revenue";           print(dao.monthlyRevenue()); }
                     case "9"  -> { System.out.print("Order ID: ");
+                                   lastReportName = "order_details";
                                    print(dao.fullOrderDetails(Integer.parseInt(sc.nextLine().trim()))); }
-                    case "10" -> printWarning(dao.customersWithNoOrders());
+                    case "10" -> { lastReportName = "customers_no_orders";       printWarning(dao.customersWithNoOrders()); }
                     case "0"  -> { return; }
                     default   -> System.out.println(Ansi.RED + "Invalid choice." + R);
                 }
@@ -57,10 +61,19 @@ public class ReportMenu {
     private void print(List<String> rows) {
         if (rows.isEmpty()) { System.out.println(Ansi.YELLOW + "No results." + Ansi.RESET); return; }
         rows.forEach(r -> System.out.println(Ansi.GREEN + r + Ansi.RESET));
+        offerExport(rows);
     }
 
     private void printWarning(List<String> rows) {
         if (rows.isEmpty()) { System.out.println(Ansi.YELLOW + "No results." + Ansi.RESET); return; }
         rows.forEach(r -> System.out.println(Ansi.YELLOW + r + Ansi.RESET));
+        offerExport(rows);
+    }
+
+    private void offerExport(List<String> rows) {
+        System.out.print(Ansi.CYAN + "Export to CSV? (y/n): " + Ansi.RESET);
+        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+            CsvExporter.export(lastReportName, rows);
+        }
     }
 }

@@ -29,6 +29,7 @@ public class ProductMenu {
             System.out.println("5. List all products");
             System.out.println("6. Add category");
             System.out.println("7. List categories");
+            System.out.println("8. Search by name");
             System.out.println("0. Back");
             System.out.print("Choice: ");
             String choice = sc.nextLine().trim();
@@ -41,6 +42,7 @@ public class ProductMenu {
                     case "5" -> listAll();
                     case "6" -> addCategory();
                     case "7" -> listCategories();
+                    case "8" -> searchByName();
                     case "0" -> { return; }
                     default  -> System.out.println(Ansi.RED + "Invalid choice." + R);
                 }
@@ -101,6 +103,14 @@ public class ProductMenu {
     private void listAll() throws SQLException {
         List<Product> list = productDao.findAll();
         if (list.isEmpty()) { System.out.println(Ansi.YELLOW + "No products." + Ansi.RESET); return; }
+        list.forEach(p -> System.out.println(colorProduct(p)));
+    }
+
+    private void searchByName() throws SQLException {
+        System.out.print("Search keyword: ");
+        String keyword = sc.nextLine().trim();
+        List<Product> list = productDao.findByName(keyword);
+        if (list.isEmpty()) { System.out.println(Ansi.YELLOW + "No products found." + Ansi.RESET); return; }
         list.forEach(p -> System.out.println(colorProduct(p)));
     }
 
