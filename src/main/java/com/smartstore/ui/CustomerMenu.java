@@ -34,8 +34,8 @@ public class CustomerMenu {
                     case "0" -> { return; }
                     default -> System.out.println("Invalid choice.");
                 }
-            } catch (SQLException e) {
-                System.out.println("DB error: " + e.getMessage());
+            } catch (SQLException | NumberFormatException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
