@@ -56,10 +56,10 @@ mvn package -DskipTests
 **3. Run:**
 
 ```bash
-java -jar target/smartstore-1.0.0.jar
+DB_URL=jdbc:postgresql://localhost:5432/smartstore DB_USER=shaishargal java -jar target/smartstore-1.0.0.jar
 ```
 
-By default connects to `jdbc:postgresql://localhost:5432/smartstore` with the OS user and no password. Override with environment variables:
+Replace `shaishargal` with your PostgreSQL username (run `whoami` to find it). By default connects to `jdbc:postgresql://localhost:5432/smartstore` with the OS user and no password. Override with environment variables:
 
 | Variable | Default |
 |----------|---------|
