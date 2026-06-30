@@ -21,14 +21,14 @@ public class OrderDAO {
             try (PreparedStatement ps = conn.prepareStatement(orderSql)) {
                 ps.setInt(1, customerId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
+                    if (!rs.next()) throw new SQLException("INSERT into \"order\" returned no generated ID");
                     orderId = rs.getInt(1);
                 }
             }
 
             // Fetch current product price as unit_price snapshot
             BigDecimal total = BigDecimal.ZERO;
-            String priceSql = "SELECT price FROM product WHERE product_id = ?";
+            String priceSql = "SELECT price, stock_qty FROM product WHERE product_id = ? FOR UPDATE";
             String itemSql = "INSERT INTO order_item (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)";
             for (OrderItem item : items) {
                 BigDecimal unitPrice;
@@ -36,6 +36,11 @@ public class OrderDAO {
                     ps.setInt(1, item.getProductId());
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new SQLException("Product not found: " + item.getProductId());
+                        int availableStock = rs.getInt("stock_qty");
+                        if (availableStock < item.getQuantity()) {
+                            throw new SQLException("Insufficient stock for product #" + item.getProductId() +
+                                ": requested " + item.getQuantity() + ", available " + availableStock);
+                        }
                         unitPrice = rs.getBigDecimal("price");
                     }
                 }

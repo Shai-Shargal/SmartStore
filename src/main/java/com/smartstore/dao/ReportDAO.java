@@ -134,8 +134,9 @@ public class ReportDAO {
         try (Statement st = DatabaseConnection.getInstance().createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
+                Timestamp ts = rs.getTimestamp("month");
                 rows.add(String.format("%s | $%s",
-                    rs.getTimestamp("month").toLocalDateTime().toLocalDate(),
+                    ts != null ? ts.toLocalDateTime().toLocalDate() : "unknown",
                     rs.getBigDecimal("revenue")));
             }
         }

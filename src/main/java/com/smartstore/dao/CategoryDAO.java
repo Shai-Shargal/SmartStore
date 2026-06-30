@@ -15,7 +15,7 @@ public class CategoryDAO {
             ps.setString(1, c.getName());
             ps.setString(2, c.getDescription());
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                if (!rs.next()) throw new SQLException("INSERT returned no generated ID");
                 return rs.getInt(1);
             }
         }

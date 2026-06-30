@@ -19,7 +19,7 @@ public class ProductDAO {
             ps.setInt(4, p.getStockQty());
             ps.setInt(5, p.getCategoryId());
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                if (!rs.next()) throw new SQLException("INSERT returned no generated ID");
                 return rs.getInt(1);
             }
         }

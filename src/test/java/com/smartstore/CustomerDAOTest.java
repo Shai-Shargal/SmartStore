@@ -19,8 +19,8 @@ class CustomerDAOTest {
         // Tests connect to smartstore_test via env var DB_URL
         dao = new CustomerDAO();
         // Clean slate
-        try (Connection c = DatabaseConnection.getInstance();
-             Statement s = c.createStatement()) {
+        Connection c = DatabaseConnection.getInstance();
+        try (Statement s = c.createStatement()) {
             s.execute("DELETE FROM order_item");
             s.execute("DELETE FROM \"order\"");
             s.execute("DELETE FROM customer");
@@ -86,5 +86,12 @@ class CustomerDAOTest {
             dao.insert(c1);
             dao.insert(c2);
         });
+    }
+
+    @AfterAll
+    static void tearDown() throws SQLException {
+        try (Statement s = DatabaseConnection.getInstance().createStatement()) {
+            s.execute("DELETE FROM customer WHERE email LIKE '%@test.com'");
+        }
     }
 }

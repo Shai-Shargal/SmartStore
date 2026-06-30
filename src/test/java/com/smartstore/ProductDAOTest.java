@@ -22,8 +22,8 @@ class ProductDAOTest {
     @BeforeAll
     static void setUp() throws SQLException {
         dao = new ProductDAO();
-        try (Connection c = DatabaseConnection.getInstance();
-             Statement s = c.createStatement()) {
+        Connection c = DatabaseConnection.getInstance();
+        try (Statement s = c.createStatement()) {
             s.execute("DELETE FROM order_item");
             s.execute("DELETE FROM \"order\"");
             s.execute("DELETE FROM product");

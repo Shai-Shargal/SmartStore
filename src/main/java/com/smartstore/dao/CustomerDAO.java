@@ -21,7 +21,7 @@ public class CustomerDAO {
             ps.setString(6, c.getCity());
             ps.setString(7, c.getCountry());
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                if (!rs.next()) throw new SQLException("INSERT returned no generated ID");
                 return rs.getInt(1);
             }
         }
