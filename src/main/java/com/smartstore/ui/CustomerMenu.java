@@ -14,8 +14,10 @@ public class CustomerMenu {
     public CustomerMenu(Scanner sc) { this.sc = sc; }
 
     public void show() {
+        String H = Ansi.CYAN + Ansi.BOLD;
+        String R = Ansi.RESET;
         while (true) {
-            System.out.println("\n--- Customers ---");
+            System.out.println("\n" + H + "--- Customers ---" + R);
             System.out.println("1. Add customer");
             System.out.println("2. Update customer");
             System.out.println("3. Delete customer");
@@ -32,10 +34,10 @@ public class CustomerMenu {
                     case "4" -> searchById();
                     case "5" -> listAll();
                     case "0" -> { return; }
-                    default -> System.out.println("Invalid choice.");
+                    default  -> System.out.println(Ansi.RED + "Invalid choice." + R);
                 }
             } catch (SQLException | NumberFormatException e) {
-                System.out.println("Error: " + e.getMessage());
+                System.out.println(Ansi.RED + "Error: " + e.getMessage() + R);
             }
         }
     }
@@ -49,17 +51,19 @@ public class CustomerMenu {
         System.out.print("City: ");       String ci = sc.nextLine();
         System.out.print("Country: ");    String co = sc.nextLine();
         int id = dao.insert(new Customer(0, fn, ln, em, ph, st, ci, co));
-        System.out.println("Created customer #" + id);
+        System.out.println(Ansi.GREEN + "Created customer #" + id + Ansi.RESET);
     }
 
     private void updateCustomer() throws SQLException {
         System.out.print("Customer ID to update: ");
         int id = Integer.parseInt(sc.nextLine().trim());
         Optional<Customer> opt = dao.findById(id);
-        if (opt.isEmpty()) { System.out.println("Not found."); return; }
+        if (opt.isEmpty()) { System.out.println(Ansi.YELLOW + "Not found." + Ansi.RESET); return; }
         Customer c = opt.get();
+        String H = Ansi.CYAN + Ansi.BOLD;
+        String R = Ansi.RESET;
         while (true) {
-            System.out.println("\n-- Edit Customer #" + c.getCustomerId() + " --");
+            System.out.println("\n" + H + "-- Edit Customer #" + c.getCustomerId() + " --" + R);
             System.out.println("1. First name  [" + c.getFirstName() + "]");
             System.out.println("2. Last name   [" + c.getLastName()  + "]");
             System.out.println("3. Email       [" + c.getEmail()     + "]");
@@ -79,10 +83,12 @@ public class CustomerMenu {
                 case "6" -> { System.out.print("City: ");        c.setCity(sc.nextLine()); }
                 case "7" -> { System.out.print("Country: ");     c.setCountry(sc.nextLine()); }
                 case "0" -> {
-                    System.out.println(dao.update(c) ? "Saved." : "Update failed.");
+                    System.out.println(dao.update(c)
+                        ? Ansi.GREEN + "Saved." + R
+                        : Ansi.RED   + "Update failed." + R);
                     return;
                 }
-                default -> System.out.println("Invalid choice.");
+                default -> System.out.println(Ansi.RED + "Invalid choice." + R);
             }
         }
     }
@@ -90,18 +96,22 @@ public class CustomerMenu {
     private void deleteCustomer() throws SQLException {
         System.out.print("Customer ID to delete: ");
         int id = Integer.parseInt(sc.nextLine().trim());
-        System.out.println(dao.delete(id) ? "Deleted." : "Not found.");
+        System.out.println(dao.delete(id)
+            ? Ansi.GREEN  + "Deleted."   + Ansi.RESET
+            : Ansi.YELLOW + "Not found." + Ansi.RESET);
     }
 
     private void searchById() throws SQLException {
         System.out.print("Customer ID: ");
         int id = Integer.parseInt(sc.nextLine().trim());
-        dao.findById(id).ifPresentOrElse(System.out::println, () -> System.out.println("Not found."));
+        dao.findById(id).ifPresentOrElse(
+            c -> System.out.println(Ansi.GREEN + c + Ansi.RESET),
+            ()  -> System.out.println(Ansi.YELLOW + "Not found." + Ansi.RESET));
     }
 
     private void listAll() throws SQLException {
         List<Customer> list = dao.findAll();
-        if (list.isEmpty()) { System.out.println("No customers."); return; }
-        list.forEach(System.out::println);
+        if (list.isEmpty()) { System.out.println(Ansi.YELLOW + "No customers." + Ansi.RESET); return; }
+        list.forEach(c -> System.out.println(Ansi.GREEN + c + Ansi.RESET));
     }
 }

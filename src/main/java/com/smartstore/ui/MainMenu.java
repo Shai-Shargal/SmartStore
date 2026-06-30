@@ -8,8 +8,10 @@ public class MainMenu {
     public MainMenu(Scanner sc) { this.sc = sc; }
 
     public void run() {
+        String H = Ansi.CYAN + Ansi.BOLD;
+        String R = Ansi.RESET;
         while (true) {
-            System.out.println("\n========= SmartStore =========");
+            System.out.println("\n" + H + "========= SmartStore =========" + R);
             System.out.println("1. Customers");
             System.out.println("2. Products");
             System.out.println("3. Orders");
@@ -22,8 +24,8 @@ public class MainMenu {
                 case "2" -> new ProductMenu(sc).show();
                 case "3" -> new OrderMenu(sc).show();
                 case "4" -> new ReportMenu(sc).show();
-                case "0" -> { System.out.println("Goodbye."); return; }
-                default -> System.out.println("Invalid choice.");
+                case "0" -> { System.out.println(H + "Goodbye." + R); return; }
+                default  -> System.out.println(Ansi.RED + "Invalid choice." + R);
             }
         }
     }
