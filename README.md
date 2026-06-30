@@ -22,6 +22,8 @@ db/          Connection singleton
 
 ## Database Schema
 
+![ERD](ERD.png)
+
 Five tables:
 
 ```
